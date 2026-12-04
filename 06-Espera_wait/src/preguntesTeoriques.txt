@@ -1,0 +1,26 @@
+Preguntes teòriques - 06-Espera_wait
+
+1. Per què s'atura l'execució al cap d'un temps?
+Tot i que el bucle dels assistents és infinit (while (true)), l'execució s'acaba aturant (entra en un estat d'espera indefinida o bloqueig global) pel següent motiu:
+
+1. Hi ha 10 fils (assistents) competint per només 5 places disponibles.
+2. Amb el pas del temps, es van omplint les 5 places fins que placesDisponibles arriba a 0.
+3. Els fils que ja tenen reserva poden tornar a executar ferReserva() (ja que el codi permet que un mateix assistent reservi més d'una vegada i no ho comprova). Quan intenten reservar sense places lliures, entren al while (placesDisponibles == 0) i es queden bloquejats al `wait()`.
+4. A mesura que els 10 fils van intentant fer una reserva quan l'esdeveniment està ple, tots 10 fils acaben entrant al wait().
+5. Com que tots els fils estan suspesos esperant una notificació, no queda cap fil actiu que pugui executar cancelaReserva() ni cridar a notifyAll(), deixant el programa aturat per sempre.
+
+
+
+2. Què passaria si en lloc d'una probabilitat de 50%-50% fora de 70%(ferReserva)-30%(cancel·lar)? I si foren al revés les probabilitats?
+
+Cas A: 70% ferReserva - 30% cancel·lar
+Comportament: El programa s'atura molt més ràpid. Com que la probabilitat de reservar és molt superior a la de cancel·lar, les 5 places s'omplen gairebé de seguida i els 10 fils acaben bloquejats al wait() en molt pocs segons, sense donar temps a que es produeixin cancel·lacions.
+
+Porció de codi modificada (Assistent.java):
+
+70% probabilitat de reservar, 30% de cancel·lar
+if (random.nextInt(100) < 70) {
+    esdeveniment.ferReserva(this);
+} else {
+    esdeveniment.cancelaReserva(this);
+}
